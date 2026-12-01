@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSQLiteContext } from 'expo-sqlite';
 import { deleteFoodLog, getFoodLogsByDate, getProfile } from '../../db/queries';
 import { formatDisplayDate, getLocalDateString } from '../../lib/date';
+import { TAB_BAR_SPACE } from '../../lib/layout';
 import {
   calculateNutrition,
   formatKalori,
@@ -159,7 +160,7 @@ export default function BerandaScreen() {
       style={styles.container}
       contentContainerStyle={[
         styles.contentContainer,
-        { paddingBottom: Math.max(insets.bottom, 16) + 32 },
+        { paddingBottom: insets.bottom + TAB_BAR_SPACE },
       ]}
       keyboardShouldPersistTaps="handled"
     >

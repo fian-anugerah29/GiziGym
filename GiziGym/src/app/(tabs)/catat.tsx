@@ -12,6 +12,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSQLiteContext } from 'expo-sqlite';
 import { searchFoods } from '../../db/queries';
+import { TAB_BAR_SPACE } from '../../lib/layout';
 import { formatKalori, formatProtein } from '../../lib/nutrition';
 import { Food } from '../../types';
 
@@ -87,7 +88,7 @@ export default function CatatScreen() {
           keyExtractor={(item) => item.id.toString()}
           contentContainerStyle={[
             styles.listContent,
-            { paddingBottom: Math.max(insets.bottom, 16) + 32 },
+            { paddingBottom: insets.bottom + TAB_BAR_SPACE },
           ]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
