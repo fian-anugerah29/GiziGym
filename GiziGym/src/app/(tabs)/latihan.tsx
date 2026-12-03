@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -15,11 +15,15 @@ import {
 } from '../../data/workout-programs';
 import { getProfile } from '../../db/queries';
 import { TAB_BAR_SPACE } from '../../lib/layout';
+import { ThemeColors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { Profile } from '../../types';
 
 export default function LatihanScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
 
@@ -53,7 +57,7 @@ export default function LatihanScreen() {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Memuat program latihan...</Text>
       </View>
     );
@@ -122,7 +126,11 @@ export default function LatihanScreen() {
               >
                 <Text style={styles.exerciseName}>{item.nama}</Text>
                 <Text style={styles.exerciseDetail}>
-                  {item.set} set x {item.repetisi} repetisi - istirahat {item.istirahat}
+                  {item.set} set x{' '}
+                  {item.repetisi.toLowerCase().includes('detik')
+                    ? item.repetisi
+                    : `${item.repetisi} repetisi`}{' '}
+                  - istirahat {item.istirahat}
                 </Text>
               </View>
             ))}
@@ -146,142 +154,144 @@ export default function LatihanScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  contentContainer: {
-    padding: 16,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
-    padding: 20,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 15,
-    color: '#64748B',
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 8,
-  },
-  emptySubtitle: {
-    fontSize: 14,
-    color: '#64748B',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    marginBottom: 12,
-  },
-  goalBadge: {
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  goalBadgeText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#2563EB',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  programTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 8,
-  },
-  programSummary: {
-    fontSize: 14,
-    color: '#334155',
-    lineHeight: 20,
-    marginBottom: 14,
-  },
-  infoBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 10,
-  },
-  infoBoxLast: {
-    marginBottom: 0,
-  },
-  infoLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#2563EB',
-    marginBottom: 4,
-  },
-  infoText: {
-    fontSize: 13,
-    color: '#334155',
-    lineHeight: 19,
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 12,
-  },
-  exerciseList: {
-    gap: 10,
-  },
-  exerciseItem: {
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-  },
-  exerciseItemLast: {
-    paddingBottom: 0,
-    borderBottomWidth: 0,
-  },
-  exerciseName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#0F172A',
-    marginBottom: 3,
-  },
-  exerciseDetail: {
-    fontSize: 13,
-    color: '#64748B',
-    lineHeight: 18,
-  },
-  cardioText: {
-    fontSize: 14,
-    color: '#334155',
-    lineHeight: 20,
-  },
-  disclaimerBox: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  disclaimerText: {
-    fontSize: 13,
-    color: '#64748B',
-    fontStyle: 'italic',
-    textAlign: 'center',
-    lineHeight: 18,
-  },
-});
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    contentContainer: {
+      padding: 16,
+    },
+    centerContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.bg,
+      padding: 20,
+    },
+    loadingText: {
+      marginTop: 12,
+      fontSize: 15,
+      color: colors.textMuted,
+    },
+    emptyTitle: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    emptySubtitle: {
+      fontSize: 14,
+      color: colors.textMuted,
+      textAlign: 'center',
+      lineHeight: 20,
+    },
+    badgeRow: {
+      flexDirection: 'row',
+      marginBottom: 12,
+    },
+    goalBadge: {
+      backgroundColor: colors.primarySoft,
+      borderWidth: 1,
+      borderColor: colors.primaryBorder,
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      paddingVertical: 6,
+    },
+    goalBadgeText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 18,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    programTitle: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    programSummary: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      lineHeight: 20,
+      marginBottom: 14,
+    },
+    infoBox: {
+      backgroundColor: colors.cardAlt,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 10,
+    },
+    infoBoxLast: {
+      marginBottom: 0,
+    },
+    infoLabel: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.primary,
+      marginBottom: 4,
+    },
+    infoText: {
+      fontSize: 13,
+      color: colors.textSecondary,
+      lineHeight: 19,
+    },
+    cardTitle: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 12,
+    },
+    exerciseList: {
+      gap: 10,
+    },
+    exerciseItem: {
+      paddingBottom: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    exerciseItemLast: {
+      paddingBottom: 0,
+      borderBottomWidth: 0,
+    },
+    exerciseName: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.text,
+      marginBottom: 3,
+    },
+    exerciseDetail: {
+      fontSize: 13,
+      color: colors.textMuted,
+      lineHeight: 18,
+    },
+    cardioText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      lineHeight: 20,
+    },
+    disclaimerBox: {
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    disclaimerText: {
+      fontSize: 13,
+      color: colors.textMuted,
+      fontStyle: 'italic',
+      textAlign: 'center',
+      lineHeight: 18,
+    },
+  });
+}

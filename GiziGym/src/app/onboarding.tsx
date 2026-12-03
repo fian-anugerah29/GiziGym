@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -17,11 +17,15 @@ import {
   validateProfile,
   ValidationErrors,
 } from '../lib/nutrition';
+import { ThemeColors } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
 import { JenisKelamin, TingkatAktivitas, Tujuan } from '../types';
 
 export default function OnboardingScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const params = useLocalSearchParams<{ mode?: string }>();
   const isEditMode = params.mode === 'edit';
 
@@ -101,7 +105,7 @@ export default function OnboardingScreen() {
   if (loadingInitial) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Memuat data...</Text>
       </View>
     );
@@ -138,8 +142,9 @@ export default function OnboardingScreen() {
           <TextInput
             style={[styles.input, errors.usia ? styles.inputError : null]}
             keyboardType="numeric"
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             placeholder="Contoh: 20 (17 - 70 tahun)"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.textSubtle}
             value={usiaText}
             onChangeText={(text) => {
               setUsiaText(text);
@@ -155,8 +160,9 @@ export default function OnboardingScreen() {
           <TextInput
             style={[styles.input, errors.berat ? styles.inputError : null]}
             keyboardType="numeric"
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             placeholder="Contoh: 58 (30 - 300 kg)"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.textSubtle}
             value={beratText}
             onChangeText={(text) => {
               setBeratText(text);
@@ -172,8 +178,9 @@ export default function OnboardingScreen() {
           <TextInput
             style={[styles.input, errors.tinggi ? styles.inputError : null]}
             keyboardType="numeric"
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             placeholder="Contoh: 170 (100 - 250 cm)"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.textSubtle}
             value={tinggiText}
             onChangeText={(text) => {
               setTinggiText(text);
@@ -332,7 +339,7 @@ export default function OnboardingScreen() {
           disabled={saving}
         >
           {saving ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={styles.primaryButtonText}>
               {isEditMode ? 'Simpan Perubahan' : 'Hitung Target'}
@@ -357,144 +364,146 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  contentContainer: {
-    paddingHorizontal: 20,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
-    padding: 16,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 15,
-    color: '#64748B',
-  },
-  header: {
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#64748B',
-    lineHeight: 20,
-  },
-  formSection: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  inputGroup: {
-    marginBottom: 18,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#334155',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#0F172A',
-  },
-  inputError: {
-    borderColor: '#EF4444',
-    backgroundColor: '#FEF2F2',
-  },
-  errorText: {
-    color: '#EF4444',
-    fontSize: 13,
-    fontWeight: '500',
-    marginTop: 6,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  column: {
-    gap: 8,
-  },
-  optionButton: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#F8FAFC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  optionButtonFull: {
-    flex: 0,
-    width: '100%',
-    alignItems: 'flex-start',
-  },
-  optionButtonActive: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#2563EB',
-  },
-  optionButtonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#475569',
-  },
-  optionButtonTextActive: {
-    color: '#2563EB',
-    fontWeight: '700',
-  },
-  primaryButton: {
-    backgroundColor: '#2563EB',
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 10,
-  },
-  primaryButtonPressed: {
-    backgroundColor: '#1D4ED8',
-  },
-  primaryButtonDisabled: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  cancelButton: {
-    marginTop: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-  },
-  cancelButtonPressed: {
-    backgroundColor: '#F1F5F9',
-  },
-  cancelButtonText: {
-    color: '#64748B',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-});
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    contentContainer: {
+      paddingHorizontal: 20,
+    },
+    centerContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.bg,
+      padding: 16,
+    },
+    loadingText: {
+      marginTop: 12,
+      fontSize: 15,
+      color: colors.textMuted,
+    },
+    header: {
+      marginBottom: 20,
+    },
+    title: {
+      fontSize: 24,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.textMuted,
+      lineHeight: 20,
+    },
+    formSection: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    inputGroup: {
+      marginBottom: 18,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    input: {
+      backgroundColor: colors.inputBg,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 15,
+      color: colors.text,
+    },
+    inputError: {
+      borderColor: colors.danger,
+      backgroundColor: colors.dangerSoft,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: 13,
+      fontWeight: '500',
+      marginTop: 6,
+    },
+    row: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    column: {
+      gap: 8,
+    },
+    optionButton: {
+      flex: 1,
+      paddingVertical: 12,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      backgroundColor: colors.inputBg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    optionButtonFull: {
+      flex: 0,
+      width: '100%',
+      alignItems: 'flex-start',
+    },
+    optionButtonActive: {
+      backgroundColor: colors.primarySoft,
+      borderColor: colors.primary,
+    },
+    optionButtonText: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: colors.textSecondary,
+    },
+    optionButtonTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    primaryButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 10,
+    },
+    primaryButtonPressed: {
+      backgroundColor: colors.primaryPressed,
+    },
+    primaryButtonDisabled: {
+      opacity: 0.6,
+    },
+    primaryButtonText: {
+      color: colors.onPrimary,
+      fontSize: 16,
+      fontWeight: '700',
+    },
+    cancelButton: {
+      marginTop: 12,
+      paddingVertical: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 10,
+    },
+    cancelButtonPressed: {
+      backgroundColor: colors.surface,
+    },
+    cancelButtonText: {
+      color: colors.textMuted,
+      fontSize: 15,
+      fontWeight: '600',
+    },
+  });
+}

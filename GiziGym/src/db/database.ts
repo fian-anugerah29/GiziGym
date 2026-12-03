@@ -120,4 +120,17 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
     await db.execAsync(`PRAGMA user_version = ${nextVersion}`);
     currentDbVersion = nextVersion;
   }
+
+  if (currentDbVersion < 4) {
+    // Migrasi versi 4: tabel settings untuk menyimpan preferensi aplikasi (seperti tema)
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+    `);
+
+    await db.execAsync('PRAGMA user_version = 4');
+    currentDbVersion = 4;
+  }
 }

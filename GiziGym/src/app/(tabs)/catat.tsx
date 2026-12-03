@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,11 +14,15 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { searchFoods } from '../../db/queries';
 import { TAB_BAR_SPACE } from '../../lib/layout';
 import { formatKalori, formatProtein } from '../../lib/nutrition';
+import { ThemeColors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { Food } from '../../types';
 
 export default function CatatScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [searchQuery, setSearchQuery] = useState('');
   const [foods, setFoods] = useState<Food[]>([]);
   const [loading, setLoading] = useState(false);
@@ -64,7 +68,8 @@ export default function CatatScreen() {
         <TextInput
           style={styles.searchInput}
           placeholder="Cari makanan... (contoh: nasi)"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.textSubtle}
+          keyboardAppearance={isDark ? 'dark' : 'light'}
           value={searchQuery}
           onChangeText={handleQueryChange}
           autoCapitalize="none"
@@ -76,7 +81,7 @@ export default function CatatScreen() {
       {/* Konten Daftar */}
       {loading && foods.length === 0 ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : foods.length === 0 ? (
         <View style={styles.centerContainer}>
@@ -121,86 +126,88 @@ export default function CatatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  searchContainer: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-  },
-  searchInput: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#0F172A',
-  },
-  listContent: {
-    padding: 16,
-    gap: 10,
-  },
-  foodItem: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  foodItemPressed: {
-    backgroundColor: '#F8FAFC',
-    borderColor: '#BFDBFE',
-  },
-  foodInfo: {
-    flex: 1,
-    paddingRight: 12,
-  },
-  foodName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 4,
-    flexWrap: 'wrap',
-    flexShrink: 1,
-  },
-  foodNutrients: {
-    fontSize: 13,
-    color: '#64748B',
-    lineHeight: 18,
-  },
-  selectBadge: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectBadgeText: {
-    color: '#2563EB',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  emptyText: {
-    fontSize: 15,
-    color: '#64748B',
-    textAlign: 'center',
-  },
-});
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    searchContainer: {
+      padding: 16,
+      backgroundColor: colors.card,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    searchInput: {
+      backgroundColor: colors.inputBg,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      fontSize: 15,
+      color: colors.text,
+    },
+    listContent: {
+      padding: 16,
+      gap: 10,
+    },
+    foodItem: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    foodItemPressed: {
+      backgroundColor: colors.surface,
+      borderColor: colors.primaryBorder,
+    },
+    foodInfo: {
+      flex: 1,
+      paddingRight: 12,
+    },
+    foodName: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 4,
+      flexWrap: 'wrap',
+      flexShrink: 1,
+    },
+    foodNutrients: {
+      fontSize: 13,
+      color: colors.textMuted,
+      lineHeight: 18,
+    },
+    selectBadge: {
+      backgroundColor: colors.primarySoft,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.primaryBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    selectBadgeText: {
+      color: colors.primary,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    centerContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24,
+    },
+    emptyText: {
+      fontSize: 15,
+      color: colors.textMuted,
+      textAlign: 'center',
+    },
+  });
+}

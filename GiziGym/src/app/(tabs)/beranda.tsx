@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -18,11 +18,15 @@ import {
   formatKalori,
   formatProtein,
 } from '../../lib/nutrition';
+import { ThemeColors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { FoodLogItem, NutritionTargets, Profile } from '../../types';
 
 export default function BerandaScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [targets, setTargets] = useState<NutritionTargets | null>(null);
@@ -71,7 +75,7 @@ export default function BerandaScreen() {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Memuat data beranda...</Text>
       </View>
     );
@@ -212,9 +216,15 @@ export default function BerandaScreen() {
         <View style={styles.nutrientSection}>
           <View style={styles.nutrientHeader}>
             <Text style={styles.nutrientName}>Kalori</Text>
-            <Text style={styles.nutrientValues}>
-              {formatKalori(totalKalori)} / {formatKalori(targets.targetKalori)} kkal
-            </Text>
+            <View style={styles.nutrientValueRow}>
+              <Text style={styles.kaloriAccentValue}>
+                {formatKalori(totalKalori)}
+              </Text>
+              <Text style={styles.nutrientTargetText}>
+                {' '}
+                / {formatKalori(targets.targetKalori)} kkal
+              </Text>
+            </View>
           </View>
           <View style={styles.progressBarBackground}>
             <View
@@ -246,9 +256,15 @@ export default function BerandaScreen() {
         <View style={styles.nutrientSection}>
           <View style={styles.nutrientHeader}>
             <Text style={styles.nutrientName}>Protein</Text>
-            <Text style={styles.nutrientValues}>
-              {formatProtein(totalProtein)} / {formatProtein(targets.targetProtein)} g
-            </Text>
+            <View style={styles.nutrientValueRow}>
+              <Text style={styles.proteinAccentValue}>
+                {formatProtein(totalProtein)}
+              </Text>
+              <Text style={styles.nutrientTargetText}>
+                {' '}
+                / {formatProtein(targets.targetProtein)} g
+              </Text>
+            </View>
           </View>
           <View style={styles.progressBarBackground}>
             <View
@@ -323,244 +339,259 @@ export default function BerandaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  contentContainer: {
-    padding: 16,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
-    padding: 20,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 15,
-    color: '#64748B',
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 8,
-  },
-  emptySubtitle: {
-    fontSize: 14,
-    color: '#64748B',
-    textAlign: 'center',
-    marginBottom: 20,
-    lineHeight: 20,
-  },
-  primaryButton: {
-    backgroundColor: '#2563EB',
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  dateHeader: {
-    marginBottom: 16,
-  },
-  dateLabel: {
-    fontSize: 13,
-    color: '#64748B',
-    fontWeight: '500',
-    marginBottom: 2,
-  },
-  dateValue: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  statusContainer: {
-    gap: 8,
-    marginBottom: 16,
-  },
-  statusCard: {
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderWidth: 1,
-  },
-  statusCardSuccess: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
-  },
-  statusCardWarning: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
-  },
-  statusCardText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  statusTextSuccess: {
-    color: '#065F46',
-  },
-  statusTextWarning: {
-    color: '#92400E',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  addMiniButton: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-  },
-  addMiniButtonPressed: {
-    backgroundColor: '#DBEAFE',
-  },
-  addMiniButtonText: {
-    color: '#2563EB',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  nutrientSection: {
-    marginTop: 12,
-  },
-  nutrientHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  nutrientName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#334155',
-  },
-  nutrientValues: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#0F172A',
-  },
-  progressBarBackground: {
-    height: 12,
-    backgroundColor: '#E2E8F0',
-    borderRadius: 6,
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    borderRadius: 6,
-  },
-  progressKalori: {
-    backgroundColor: '#2563EB',
-  },
-  progressKaloriSuccess: {
-    backgroundColor: '#10B981',
-  },
-  progressKaloriWarning: {
-    backgroundColor: '#F59E0B',
-  },
-  progressProtein: {
-    backgroundColor: '#10B981',
-  },
-  subInfoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 6,
-  },
-  subInfoText: {
-    fontSize: 13,
-    color: '#64748B',
-  },
-  textSuccess: {
-    color: '#059669',
-    fontWeight: '600',
-  },
-  textWarning: {
-    color: '#DC2626',
-    fontWeight: '600',
-  },
-  cardDivider: {
-    height: 1,
-    backgroundColor: '#F1F5F9',
-    marginVertical: 14,
-  },
-  emptyLogContainer: {
-    paddingVertical: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyLogText: {
-    fontSize: 14,
-    color: '#94A3B8',
-  },
-  logList: {
-    gap: 10,
-  },
-  logItem: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  logInfo: {
-    flex: 1,
-    paddingRight: 10,
-  },
-  logName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#0F172A',
-    marginBottom: 4,
-    flexWrap: 'wrap',
-  },
-  logDetails: {
-    fontSize: 12,
-    color: '#64748B',
-  },
-  deleteButton: {
-    backgroundColor: '#FEE2E2',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#FECACA',
-  },
-  deleteButtonPressed: {
-    backgroundColor: '#FCA5A5',
-  },
-  deleteButtonText: {
-    color: '#DC2626',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-});
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    contentContainer: {
+      padding: 16,
+      gap: 16,
+    },
+    centerContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.bg,
+      padding: 20,
+    },
+    loadingText: {
+      marginTop: 12,
+      fontSize: 15,
+      color: colors.textMuted,
+    },
+    emptyTitle: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    emptySubtitle: {
+      fontSize: 14,
+      color: colors.textMuted,
+      textAlign: 'center',
+      marginBottom: 20,
+      lineHeight: 20,
+    },
+    primaryButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      paddingVertical: 14,
+      paddingHorizontal: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    primaryButtonText: {
+      color: colors.onPrimary,
+      fontSize: 15,
+      fontWeight: '700',
+    },
+    dateHeader: {
+      marginBottom: 0,
+    },
+    dateLabel: {
+      fontSize: 13,
+      color: colors.textMuted,
+      fontWeight: '500',
+      marginBottom: 2,
+    },
+    dateValue: {
+      fontSize: 22,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    statusContainer: {
+      gap: 8,
+    },
+    statusCard: {
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 11,
+      borderWidth: 1,
+    },
+    statusCardSuccess: {
+      backgroundColor: colors.successSoft,
+      borderColor: colors.successBorder,
+    },
+    statusCardWarning: {
+      backgroundColor: colors.warningSoft,
+      borderColor: colors.warningBorder,
+    },
+    statusCardText: {
+      fontSize: 13,
+      fontWeight: '600',
+    },
+    statusTextSuccess: {
+      color: colors.successText,
+    },
+    statusTextWarning: {
+      color: colors.warningText,
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      padding: 18,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    cardTitle: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 14,
+    },
+    addMiniButton: {
+      backgroundColor: colors.primarySoft,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.primaryBorder,
+    },
+    addMiniButtonPressed: {
+      backgroundColor: colors.primarySoftPressed,
+    },
+    addMiniButtonText: {
+      color: colors.primary,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    nutrientSection: {
+      marginTop: 14,
+    },
+    nutrientHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      marginBottom: 10,
+    },
+    nutrientName: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textSecondary,
+    },
+    nutrientValueRow: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+    },
+    kaloriAccentValue: {
+      fontSize: 24,
+      fontWeight: '800',
+      color: colors.primary,
+    },
+    proteinAccentValue: {
+      fontSize: 24,
+      fontWeight: '800',
+      color: colors.success,
+    },
+    nutrientTargetText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textMuted,
+    },
+    progressBarBackground: {
+      height: 10,
+      backgroundColor: colors.track,
+      borderRadius: 999,
+      overflow: 'hidden',
+    },
+    progressBarFill: {
+      height: '100%',
+      borderRadius: 999,
+    },
+    progressKalori: {
+      backgroundColor: colors.primary,
+    },
+    progressKaloriSuccess: {
+      backgroundColor: colors.success,
+    },
+    progressKaloriWarning: {
+      backgroundColor: colors.warning,
+    },
+    progressProtein: {
+      backgroundColor: colors.success,
+    },
+    subInfoRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 8,
+    },
+    subInfoText: {
+      fontSize: 13,
+      color: colors.textMuted,
+    },
+    textSuccess: {
+      color: colors.successText,
+      fontWeight: '600',
+    },
+    textWarning: {
+      color: colors.danger,
+      fontWeight: '600',
+    },
+    cardDivider: {
+      height: 1,
+      backgroundColor: colors.divider,
+      marginVertical: 16,
+    },
+    emptyLogContainer: {
+      paddingVertical: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emptyLogText: {
+      fontSize: 14,
+      color: colors.textSubtle,
+    },
+    logList: {
+      gap: 10,
+    },
+    logItem: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    logInfo: {
+      flex: 1,
+      paddingRight: 10,
+    },
+    logName: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.text,
+      marginBottom: 4,
+      flexWrap: 'wrap',
+    },
+    logDetails: {
+      fontSize: 12,
+      color: colors.textMuted,
+    },
+    deleteButton: {
+      backgroundColor: colors.dangerSoft,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.dangerBorder,
+    },
+    deleteButtonPressed: {
+      backgroundColor: colors.dangerSoftPressed,
+    },
+    deleteButtonText: {
+      color: colors.danger,
+      fontSize: 12,
+      fontWeight: '600',
+    },
+  });
+}

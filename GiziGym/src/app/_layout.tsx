@@ -1,14 +1,19 @@
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
 import { DATABASE_NAME, migrateDbIfNeeded } from '../db/database';
+import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
-export default function RootLayout() {
+function RootNavigator() {
+  const { colors, isDark } = useTheme();
+
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#F8FAFC' },
+          contentStyle: { backgroundColor: colors.bg },
         }}
       >
         <Stack.Screen name="index" />
@@ -19,12 +24,22 @@ export default function RootLayout() {
           options={{
             headerShown: true,
             title: 'Detail Makanan',
-            headerStyle: { backgroundColor: '#FFFFFF' },
-            headerTitleStyle: { fontWeight: '700', color: '#0F172A' },
-            headerTintColor: '#2563EB',
+            headerStyle: { backgroundColor: colors.card },
+            headerTitleStyle: { fontWeight: '700', color: colors.text },
+            headerTintColor: colors.primary,
           }}
         />
       </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
+      <ThemeProvider>
+        <RootNavigator />
+      </ThemeProvider>
     </SQLiteProvider>
   );
 }

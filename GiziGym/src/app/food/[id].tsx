@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -25,6 +25,8 @@ import {
   formatProtein,
   parseNumberInput,
 } from '../../lib/nutrition';
+import { ThemeColors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { Food, NutritionTargets } from '../../types';
 
 const QUICK_PORTIONS = [50, 100, 150, 200];
@@ -32,6 +34,8 @@ const QUICK_PORTIONS = [50, 100, 150, 200];
 export default function FoodDetailScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const foodId = Number(id);
 
@@ -125,7 +129,7 @@ export default function FoodDetailScreen() {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Memuat detail makanan...</Text>
       </View>
     );
@@ -187,13 +191,14 @@ export default function FoodDetailScreen() {
         <TextInput
           style={[styles.input, errorText ? styles.inputError : null]}
           keyboardType="numeric"
+          keyboardAppearance={isDark ? 'dark' : 'light'}
           value={gramText}
           onChangeText={(text) => {
             setGramText(text);
             if (errorText) setErrorText(null);
           }}
           placeholder="Masukkan gram (contoh: 150)"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.textSubtle}
         />
         {errorText && <Text style={styles.errorText}>{errorText}</Text>}
         {isLargePortion && (
@@ -241,13 +246,13 @@ export default function FoodDetailScreen() {
         <View style={styles.previewRow}>
           <View style={[styles.previewBox, styles.previewBoxKalori]}>
             <Text style={styles.previewBoxLabel}>Kalori</Text>
-            <Text style={styles.previewBoxValue}>
+            <Text style={[styles.previewBoxValue, styles.previewBoxValueKalori]}>
               {formatKalori(portionNutrition.kalori)} kkal
             </Text>
           </View>
           <View style={[styles.previewBox, styles.previewBoxProtein]}>
             <Text style={styles.previewBoxLabel}>Protein</Text>
-            <Text style={styles.previewBoxValue}>
+            <Text style={[styles.previewBoxValue, styles.previewBoxValueProtein]}>
               {formatProtein(portionNutrition.protein)} g
             </Text>
           </View>
@@ -283,7 +288,7 @@ export default function FoodDetailScreen() {
         disabled={saving}
       >
         {saving ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.onPrimary} />
         ) : (
           <Text style={styles.primaryButtonText}>Tambah ke Catatan Hari Ini</Text>
         )}
@@ -292,235 +297,243 @@ export default function FoodDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  contentContainer: {
-    padding: 16,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
-    padding: 20,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 15,
-    color: '#64748B',
-  },
-  notFoundText: {
-    fontSize: 16,
-    color: '#64748B',
-    marginBottom: 16,
-  },
-  backButton: {
-    backgroundColor: '#2563EB',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-  },
-  backButtonPressed: {
-    backgroundColor: '#1D4ED8',
-  },
-  backButtonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  foodTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 4,
-  },
-  foodSubtitle: {
-    fontSize: 13,
-    color: '#64748B',
-    marginBottom: 14,
-  },
-  baseNutrientRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  baseNutrientBox: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  baseNutrientLabel: {
-    fontSize: 12,
-    color: '#64748B',
-    marginBottom: 4,
-  },
-  baseNutrientValue: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 12,
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#334155',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: '#0F172A',
-  },
-  inputError: {
-    borderColor: '#EF4444',
-    backgroundColor: '#FEF2F2',
-  },
-  errorText: {
-    color: '#EF4444',
-    fontSize: 13,
-    fontWeight: '500',
-    marginTop: 6,
-  },
-  warningBox: {
-    backgroundColor: '#FFFBEB',
-    borderWidth: 1,
-    borderColor: '#FDE68A',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginTop: 8,
-  },
-  warningText: {
-    color: '#92400E',
-    fontSize: 13,
-    fontWeight: '600',
-    lineHeight: 18,
-  },
-  projectionSection: {
-    marginBottom: 14,
-  },
-  projectionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#334155',
-    lineHeight: 20,
-  },
-  quickLabel: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 14,
-    marginBottom: 8,
-  },
-  quickRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  quickButton: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quickButtonPressed: {
-    backgroundColor: '#E2E8F0',
-  },
-  quickButtonActive: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#2563EB',
-  },
-  quickButtonText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#475569',
-  },
-  quickButtonTextActive: {
-    color: '#2563EB',
-    fontWeight: '700',
-  },
-  previewCard: {
-    backgroundColor: '#F8FAFC',
-    borderColor: '#CBD5E1',
-  },
-  previewTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#334155',
-    marginBottom: 12,
-  },
-  previewRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  previewBox: {
-    flex: 1,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-  },
-  previewBoxKalori: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
-  },
-  previewBoxProtein: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#BBF7D0',
-  },
-  previewBoxLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#475569',
-    marginBottom: 4,
-  },
-  previewBoxValue: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  primaryButton: {
-    backgroundColor: '#2563EB',
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
-    marginBottom: 12,
-  },
-  primaryButtonPressed: {
-    backgroundColor: '#1D4ED8',
-  },
-  primaryButtonDisabled: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-});
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    contentContainer: {
+      padding: 16,
+    },
+    centerContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.bg,
+      padding: 20,
+    },
+    loadingText: {
+      marginTop: 12,
+      fontSize: 15,
+      color: colors.textMuted,
+    },
+    notFoundText: {
+      fontSize: 16,
+      color: colors.textMuted,
+      marginBottom: 16,
+    },
+    backButton: {
+      backgroundColor: colors.primary,
+      paddingVertical: 12,
+      paddingHorizontal: 24,
+      borderRadius: 12,
+    },
+    backButtonPressed: {
+      backgroundColor: colors.primaryPressed,
+    },
+    backButtonText: {
+      color: colors.onPrimary,
+      fontSize: 15,
+      fontWeight: '700',
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 18,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    foodTitle: {
+      fontSize: 22,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 4,
+    },
+    foodSubtitle: {
+      fontSize: 13,
+      color: colors.textMuted,
+      marginBottom: 14,
+    },
+    baseNutrientRow: {
+      flexDirection: 'row',
+      gap: 12,
+    },
+    baseNutrientBox: {
+      flex: 1,
+      backgroundColor: colors.cardAlt,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    baseNutrientLabel: {
+      fontSize: 12,
+      color: colors.textMuted,
+      marginBottom: 4,
+    },
+    baseNutrientValue: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    sectionTitle: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 12,
+    },
+    inputLabel: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    input: {
+      backgroundColor: colors.inputBg,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 16,
+      color: colors.text,
+    },
+    inputError: {
+      borderColor: colors.danger,
+      backgroundColor: colors.dangerSoft,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: 13,
+      fontWeight: '500',
+      marginTop: 6,
+    },
+    warningBox: {
+      backgroundColor: colors.warningSoft,
+      borderWidth: 1,
+      borderColor: colors.warning,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      marginTop: 8,
+    },
+    warningText: {
+      color: colors.warningText,
+      fontSize: 13,
+      fontWeight: '600',
+      lineHeight: 18,
+    },
+    projectionSection: {
+      marginBottom: 14,
+    },
+    projectionText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      lineHeight: 20,
+    },
+    quickLabel: {
+      fontSize: 13,
+      color: colors.textMuted,
+      marginTop: 14,
+      marginBottom: 8,
+    },
+    quickRow: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    quickButton: {
+      flex: 1,
+      backgroundColor: colors.inputBg,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: 10,
+      paddingVertical: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    quickButtonPressed: {
+      backgroundColor: colors.surface,
+    },
+    quickButtonActive: {
+      backgroundColor: colors.primarySoft,
+      borderColor: colors.primary,
+    },
+    quickButtonText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    quickButtonTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    previewCard: {
+      backgroundColor: colors.cardAlt,
+      borderColor: colors.border,
+    },
+    previewTitle: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.textSecondary,
+      marginBottom: 12,
+    },
+    previewRow: {
+      flexDirection: 'row',
+      gap: 12,
+    },
+    previewBox: {
+      flex: 1,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+    },
+    previewBoxKalori: {
+      backgroundColor: colors.primarySoft,
+      borderColor: colors.primaryBorder,
+    },
+    previewBoxProtein: {
+      backgroundColor: colors.successSoft,
+      borderColor: colors.successBorder,
+    },
+    previewBoxLabel: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      marginBottom: 4,
+    },
+    previewBoxValue: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    previewBoxValueKalori: {
+      color: colors.primary,
+    },
+    previewBoxValueProtein: {
+      color: colors.success,
+    },
+    primaryButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 4,
+      marginBottom: 12,
+    },
+    primaryButtonPressed: {
+      backgroundColor: colors.primaryPressed,
+    },
+    primaryButtonDisabled: {
+      opacity: 0.6,
+    },
+    primaryButtonText: {
+      color: colors.onPrimary,
+      fontSize: 16,
+      fontWeight: '700',
+    },
+  });
+}

@@ -140,3 +140,31 @@ export async function insertFoodLog(
 export async function deleteFoodLog(db: SQLiteDatabase, id: number): Promise<void> {
   await db.runAsync('DELETE FROM food_logs WHERE id = ?', [id]);
 }
+
+/**
+ * Mengambil nilai pengaturan berdasarkan kunci dari tabel settings.
+ */
+export async function getSetting(
+  db: SQLiteDatabase,
+  key: string
+): Promise<string | null> {
+  const row = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM settings WHERE key = ?',
+    [key]
+  );
+  return row?.value ?? null;
+}
+
+/**
+ * Menyimpan nilai pengaturan ke tabel settings.
+ */
+export async function setSetting(
+  db: SQLiteDatabase,
+  key: string,
+  value: string
+): Promise<void> {
+  await db.runAsync(
+    'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+    [key, value]
+  );
+}

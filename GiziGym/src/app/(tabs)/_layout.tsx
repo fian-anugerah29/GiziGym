@@ -3,38 +3,45 @@ import { Tabs } from 'expo-router';
 import { type ComponentProps } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../theme/ThemeProvider';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
-function renderTabIcon(activeName: IoniconName, inactiveName: IoniconName) {
+function renderTabIcon(
+  activeName: IoniconName,
+  inactiveName: IoniconName,
+  activeColor: string,
+  inactiveColor: string
+) {
   return ({ focused }: { focused: boolean }) => (
     <Ionicons
       name={focused ? activeName : inactiveName}
       size={22}
-      color={focused ? '#2563EB' : '#64748B'}
+      color={focused ? activeColor : inactiveColor}
     />
   );
 }
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: true,
         headerStyle: {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: colors.card,
         },
         headerTitleStyle: {
           fontWeight: '700',
           fontSize: 18,
-          color: '#0F172A',
+          color: colors.text,
         },
         headerShadowVisible: false,
-        tabBarActiveTintColor: '#2563EB',
-        tabBarInactiveTintColor: '#64748B',
-        tabBarActiveBackgroundColor: '#EFF6FF',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveBackgroundColor: colors.primarySoft,
         tabBarShowLabel: true,
         tabBarLabelPosition: 'below-icon',
         tabBarHideOnKeyboard: true,
@@ -53,12 +60,12 @@ export default function TabLayout() {
           bottom: 12 + insets.bottom,
           height: 64,
           borderRadius: 32,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: colors.card,
           borderTopWidth: 0,
           paddingBottom: 0,
           paddingTop: 0,
           paddingHorizontal: 4,
-          shadowColor: '#0F172A',
+          shadowColor: colors.shadow,
           shadowOpacity: 0.08,
           shadowRadius: 12,
           shadowOffset: { width: 0, height: 4 },
@@ -70,7 +77,7 @@ export default function TabLayout() {
               flex: 1,
               borderRadius: 32,
               borderWidth: 1,
-              borderColor: '#E2E8F0',
+              borderColor: colors.border,
             }}
           />
         ),
@@ -85,7 +92,12 @@ export default function TabLayout() {
         options={{
           title: 'Beranda',
           headerTitle: 'Beranda GiziGym',
-          tabBarIcon: renderTabIcon('home', 'home-outline'),
+          tabBarIcon: renderTabIcon(
+            'home',
+            'home-outline',
+            colors.primary,
+            colors.textMuted
+          ),
         }}
       />
       <Tabs.Screen
@@ -93,7 +105,12 @@ export default function TabLayout() {
         options={{
           title: 'Catat',
           headerTitle: 'Catat Makanan',
-          tabBarIcon: renderTabIcon('restaurant', 'restaurant-outline'),
+          tabBarIcon: renderTabIcon(
+            'restaurant',
+            'restaurant-outline',
+            colors.primary,
+            colors.textMuted
+          ),
         }}
       />
       <Tabs.Screen
@@ -101,7 +118,12 @@ export default function TabLayout() {
         options={{
           title: 'Latihan',
           headerTitle: 'Program Latihan',
-          tabBarIcon: renderTabIcon('barbell', 'barbell-outline'),
+          tabBarIcon: renderTabIcon(
+            'barbell',
+            'barbell-outline',
+            colors.primary,
+            colors.textMuted
+          ),
         }}
       />
       <Tabs.Screen
@@ -109,7 +131,12 @@ export default function TabLayout() {
         options={{
           title: 'Profil',
           headerTitle: 'Profil Pengguna',
-          tabBarIcon: renderTabIcon('person', 'person-outline'),
+          tabBarIcon: renderTabIcon(
+            'person',
+            'person-outline',
+            colors.primary,
+            colors.textMuted
+          ),
         }}
       />
     </Tabs>
