@@ -10,14 +10,21 @@ import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
+  Aktivitas,
   DISCLAIMER_LATIHAN,
-  PROGRAM_LATIHAN,
+  getProgram,
 } from '../../data/workout-programs';
 import { getProfile } from '../../db/queries';
 import { TAB_BAR_SPACE } from '../../lib/layout';
 import { ThemeColors } from '../../theme/colors';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Profile } from '../../types';
+
+const LABEL_AKTIVITAS: Record<Aktivitas, string> = {
+  ringan: 'Aktivitas Ringan',
+  sedang: 'Aktivitas Sedang',
+  berat: 'Aktivitas Berat',
+};
 
 export default function LatihanScreen() {
   const db = useSQLiteContext();
@@ -74,8 +81,9 @@ export default function LatihanScreen() {
     );
   }
 
-  const program = PROGRAM_LATIHAN[profile.tujuan];
+  const program = getProgram(profile.tujuan, profile.aktivitas);
   const labelTujuan = program.tujuan === 'bulking' ? 'Bulking' : 'Cutting';
+  const labelAktivitas = LABEL_AKTIVITAS[program.aktivitas];
 
   return (
     <ScrollView
@@ -85,10 +93,13 @@ export default function LatihanScreen() {
         { paddingBottom: insets.bottom + TAB_BAR_SPACE },
       ]}
     >
-      {/* Lencana Tujuan */}
+      {/* Lencana Tujuan dan Aktivitas */}
       <View style={styles.badgeRow}>
         <View style={styles.goalBadge}>
           <Text style={styles.goalBadgeText}>{labelTujuan}</Text>
+        </View>
+        <View style={styles.activityBadge}>
+          <Text style={styles.activityBadgeText}>{labelAktivitas}</Text>
         </View>
       </View>
 
@@ -108,6 +119,14 @@ export default function LatihanScreen() {
         </View>
       </View>
 
+      {/* Kartu Catatan (hanya jika ada) */}
+      {program.catatan !== null && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Catatan</Text>
+          <Text style={styles.bodyText}>{program.catatan}</Text>
+        </View>
+      )}
+
       {/* Kartu Per Hari Latihan */}
       {program.hari.map((sesi) => (
         <View key={sesi.hari} style={styles.card}>
@@ -115,26 +134,32 @@ export default function LatihanScreen() {
             {sesi.hari} - {sesi.judul}
           </Text>
 
-          <View style={styles.exerciseList}>
-            {sesi.latihan.map((item, index) => (
-              <View
-                key={`${sesi.hari}-${item.nama}`}
-                style={[
-                  styles.exerciseItem,
-                  index === sesi.latihan.length - 1 && styles.exerciseItemLast,
-                ]}
-              >
-                <Text style={styles.exerciseName}>{item.nama}</Text>
-                <Text style={styles.exerciseDetail}>
-                  {item.set} set x{' '}
-                  {item.repetisi.toLowerCase().includes('detik')
-                    ? item.repetisi
-                    : `${item.repetisi} repetisi`}{' '}
-                  - istirahat {item.istirahat}
-                </Text>
-              </View>
-            ))}
-          </View>
+          {sesi.latihan.length === 0 ? (
+            sesi.keterangan ? (
+              <Text style={styles.bodyText}>{sesi.keterangan}</Text>
+            ) : null
+          ) : (
+            <View style={styles.exerciseList}>
+              {sesi.latihan.map((item, index) => (
+                <View
+                  key={`${sesi.hari}-${item.nama}`}
+                  style={[
+                    styles.exerciseItem,
+                    index === sesi.latihan.length - 1 && styles.exerciseItemLast,
+                  ]}
+                >
+                  <Text style={styles.exerciseName}>{item.nama}</Text>
+                  <Text style={styles.exerciseDetail}>
+                    {item.set} set x{' '}
+                    {item.repetisi.toLowerCase().includes('detik')
+                      ? item.repetisi
+                      : `${item.repetisi} repetisi`}{' '}
+                    - istirahat {item.istirahat}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
       ))}
 
@@ -142,7 +167,7 @@ export default function LatihanScreen() {
       {program.kardio !== null && (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Kardio</Text>
-          <Text style={styles.cardioText}>{program.kardio}</Text>
+          <Text style={styles.bodyText}>{program.kardio}</Text>
         </View>
       )}
 
@@ -189,6 +214,8 @@ function makeStyles(colors: ThemeColors) {
     },
     badgeRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
       marginBottom: 12,
     },
     goalBadge: {
@@ -203,6 +230,19 @@ function makeStyles(colors: ThemeColors) {
       fontSize: 13,
       fontWeight: '700',
       color: colors.primary,
+    },
+    activityBadge: {
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      paddingVertical: 6,
+    },
+    activityBadgeText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.textSecondary,
     },
     card: {
       backgroundColor: colors.card,
@@ -275,7 +315,7 @@ function makeStyles(colors: ThemeColors) {
       color: colors.textMuted,
       lineHeight: 18,
     },
-    cardioText: {
+    bodyText: {
       fontSize: 14,
       color: colors.textSecondary,
       lineHeight: 20,

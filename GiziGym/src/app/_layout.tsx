@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -6,8 +8,15 @@ import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
 function RootNavigator() {
   const { colors, isDark } = useTheme();
+  const webBackdropColor = isDark ? colors.cardAlt : colors.track;
 
-  return (
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.body.style.backgroundColor = webBackdropColor;
+    }
+  }, [webBackdropColor]);
+
+  const navigatorContent = (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
@@ -32,7 +41,43 @@ function RootNavigator() {
       </Stack>
     </>
   );
+
+  if (Platform.OS === 'web') {
+    return (
+      <View style={[styles.webBackdrop, { backgroundColor: webBackdropColor }]}>
+        <View
+          style={[
+            styles.webFrame,
+            {
+              backgroundColor: colors.bg,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          {navigatorContent}
+        </View>
+      </View>
+    );
+  }
+
+  return navigatorContent;
 }
+
+const styles = StyleSheet.create({
+  webBackdrop: {
+    flex: 1,
+    width: '100%',
+  },
+  webFrame: {
+    flex: 1,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 480,
+    overflow: 'hidden',
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+  },
+});
 
 export default function RootLayout() {
   return (
