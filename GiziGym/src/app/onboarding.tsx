@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -124,6 +125,18 @@ export default function OnboardingScreen() {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
+      <View style={styles.logoContainer}>
+        <Image
+          source={require('../../assets/images/gizigym-logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="Logo GiziGym"
+        />
+        <Text style={styles.logoCaption}>
+          Target gizi dan latihan untuk pemula gym
+        </Text>
+      </View>
+
       <View style={styles.header}>
         <Text style={styles.title}>
           {isEditMode ? 'Ubah Data Diri' : 'Selamat Datang di GiziGym'}
@@ -384,6 +397,21 @@ function makeStyles(colors: ThemeColors) {
       marginTop: 12,
       fontSize: 15,
       color: colors.textMuted,
+    },
+    logoContainer: {
+      alignItems: 'center',
+      marginBottom: 20,
+    },
+    logo: {
+      width: 120,
+      height: 120,
+      borderRadius: 24,
+    },
+    logoCaption: {
+      marginTop: 10,
+      fontSize: 13,
+      color: colors.textMuted,
+      textAlign: 'center',
     },
     header: {
       marginBottom: 20,

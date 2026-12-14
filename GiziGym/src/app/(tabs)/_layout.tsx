@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { type ComponentProps } from 'react';
-import { View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/ThemeProvider';
 
@@ -91,7 +91,30 @@ export default function TabLayout() {
         name="beranda"
         options={{
           title: 'Beranda',
-          headerTitle: 'Beranda GiziGym',
+          headerTitle: () => (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Image
+                source={require('../../../assets/images/gizigym-logo.png')}
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 8,
+                  marginRight: 10,
+                }}
+                resizeMode="contain"
+                accessibilityLabel="Logo GiziGym"
+              />
+              <Text
+                style={{
+                  fontWeight: '700',
+                  fontSize: 18,
+                  color: colors.text,
+                }}
+              >
+                Beranda GiziGym
+              </Text>
+            </View>
+          ),
           tabBarIcon: renderTabIcon(
             'home',
             'home-outline',

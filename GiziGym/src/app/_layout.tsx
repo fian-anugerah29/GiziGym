@@ -1,12 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import AppSplash from '../components/AppSplash';
 import { DATABASE_NAME, migrateDbIfNeeded } from '../db/database';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
-function RootNavigator() {
+function RootNavigator({ splashDone }: { splashDone: boolean }) {
   const { colors, isDark } = useTheme();
   const webBackdropColor = isDark ? colors.cardAlt : colors.track;
 
@@ -18,7 +19,7 @@ function RootNavigator() {
 
   const navigatorContent = (
     <>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style={!splashDone || isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -64,6 +65,9 @@ function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
+  rootContainer: {
+    flex: 1,
+  },
   webBackdrop: {
     flex: 1,
     width: '100%',
@@ -80,11 +84,16 @@ const styles = StyleSheet.create({
 });
 
 export default function RootLayout() {
+  const [splashDone, setSplashDone] = useState(false);
+
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
-      <ThemeProvider>
-        <RootNavigator />
-      </ThemeProvider>
-    </SQLiteProvider>
+    <View style={styles.rootContainer}>
+      <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
+        <ThemeProvider>
+          <RootNavigator splashDone={splashDone} />
+        </ThemeProvider>
+      </SQLiteProvider>
+      {!splashDone && <AppSplash onFinish={() => setSplashDone(true)} />}
+    </View>
   );
 }
